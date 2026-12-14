@@ -5,8 +5,6 @@ import { initCdpRootAsync, waitForCdpReadyAsync } from './cdpRoot.js';
 
 const DEBUG_PORT = +(process.env.DEBUG_PORT || 9221);
 const PREFERS_REDUCED_MOTION = /^(1|true|yes|on)$/i.test(process.env.PREFERS_REDUCED_MOTION ?? '');
-// Opt-in: lets Chromium load pages with self-signed / untrusted certificates
-// (e.g., a Home Assistant instance with a local-CA certificate). Off by default.
 const IGNORE_CERT_ERRORS = /^(1|true|yes|on)$/i.test(process.env.IGNORE_CERT_ERRORS ?? '');
 const USER_DATA_DIR = process.env.USER_DATA_DIR || (process.platform === 'win32'
   ? 'C:\\Temp\\remotewebview-profile'
