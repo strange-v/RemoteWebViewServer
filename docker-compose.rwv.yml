@@ -17,6 +17,7 @@ services:
       DEBUG_PORT: 9221 # internal debug port
       HEALTH_PORT: 18080
       PREFERS_REDUCED_MOTION: true
+      IGNORE_CERT_ERRORS: false
       USER_DATA_DIR: /pw-data
       BROWSER_LOCALE: "en-US"
     ports:

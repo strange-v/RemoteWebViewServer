@@ -33,6 +33,16 @@ The server does not include a built-in on-screen keyboard, but you can inject an
 >
 > The injected script runs with full access to every page the server renders, including any active sessions, credentials, and cookies. Only use scripts from sources you fully trust. Never point this at a URL controlled by a third party.
 
+## Self-signed certificates
+
+If the page you render uses a self-signed certificate or a certificate from a private CA that Chromium does not trust (e.g., a Home Assistant instance with a local-CA certificate), the page will not load due to TLS errors.
+
+- `IGNORE_CERT_ERRORS` (`false` by default): when `true`, Chromium is launched with `--ignore-certificate-errors`, so pages with invalid or untrusted certificates load anyway.
+
+> [!CAUTION]
+>
+> `IGNORE_CERT_ERRORS=true` disables all TLS certificate validation for every page the server renders, which makes the connection vulnerable to man-in-the-middle attacks. Only enable it on trusted networks. Prefer making the target's certificate trusted, or plain HTTP on a local network, when possible.
+
 ## Accessing the server’s tab with Chrome DevTools
 
 1. Make sure your server exposes the DevTools (CDP) port (e.g., 9222).
@@ -70,6 +80,7 @@ services:
       DEBUG_PORT: 9221 # internal debug port
       HEALTH_PORT: 18080
       PREFERS_REDUCED_MOTION: false
+      IGNORE_CERT_ERRORS: false
       INJECT_JS_URL: "https://example.com/keyboard.js"
       INJECT_JS_ALLOW_HTTP: false
       USER_DATA_DIR: /pw-data

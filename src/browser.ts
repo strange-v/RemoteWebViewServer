@@ -5,6 +5,7 @@ import { initCdpRootAsync, waitForCdpReadyAsync } from './cdpRoot.js';
 
 const DEBUG_PORT = +(process.env.DEBUG_PORT || 9221);
 const PREFERS_REDUCED_MOTION = /^(1|true|yes|on)$/i.test(process.env.PREFERS_REDUCED_MOTION ?? '');
+const IGNORE_CERT_ERRORS = /^(1|true|yes|on)$/i.test(process.env.IGNORE_CERT_ERRORS ?? '');
 const USER_DATA_DIR = process.env.USER_DATA_DIR || (process.platform === 'win32'
   ? 'C:\\Temp\\remotewebview-profile'
   : '/var/tmp/remotewebview-profile');
@@ -13,6 +14,24 @@ const BROWSER_LOCALE = env.get("BROWSER_LOCALE").default("en-US").asString();
 // client with scale s > this value gets frames upscaled on the server (blurry). Clients with a
 // lower scale still render at their own scale.
 const MAX_DEVICE_SCALE_FACTOR = env.get("MAX_DEVICE_SCALE_FACTOR").default("1").asFloatPositive();
+
+export type BrowserLaunchOptions = {
+  debugPort: number;
+  maxDeviceScaleFactor: number;
+  prefersReducedMotion: boolean;
+  ignoreCertErrors: boolean;
+};
+
+export function buildBrowserArgs(opts: BrowserLaunchOptions): string[] {
+  return [
+    `--remote-debugging-port=${opts.debugPort}`,
+    '--no-sandbox',
+    `--force-device-scale-factor=${opts.maxDeviceScaleFactor}`,
+    '--headless=new',
+    ...(opts.prefersReducedMotion ? ['--force-prefers-reduced-motion'] : []),
+    ...(opts.ignoreCertErrors ? ['--ignore-certificate-errors'] : []),
+  ];
+}
 
 async function fetchJsonVersionAsync(): Promise<{ webSocketDebuggerUrl: string } | null> {
   try {
@@ -29,16 +48,17 @@ async function startHeadlessIfNeededAsync(): Promise<void> {
   if (info?.webSocketDebuggerUrl) return;
 
   await mkdir(USER_DATA_DIR, { recursive: true });
-  const args = [
-    `--remote-debugging-port=${DEBUG_PORT}`,
-    '--no-sandbox',
-    `--force-device-scale-factor=${MAX_DEVICE_SCALE_FACTOR}`,
-    '--headless=new',
-    ...(PREFERS_REDUCED_MOTION ? ['--force-prefers-reduced-motion'] : []),
-  ];
+  const args = buildBrowserArgs({
+    debugPort: DEBUG_PORT,
+    maxDeviceScaleFactor: MAX_DEVICE_SCALE_FACTOR,
+    prefersReducedMotion: PREFERS_REDUCED_MOTION,
+    ignoreCertErrors: IGNORE_CERT_ERRORS,
+  });
 
   if (PREFERS_REDUCED_MOTION)
     console.log('[browser] Launching with prefers-reduced-motion');
+  if (IGNORE_CERT_ERRORS)
+    console.warn('[browser] Launching with --ignore-certificate-errors: TLS certificate errors are IGNORED for all pages');
 
   await chromium.launchPersistentContext(USER_DATA_DIR, {
     headless: true,
