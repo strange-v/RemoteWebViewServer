@@ -15,7 +15,7 @@
     "env-var": "^7.5.0",
     "playwright-core": "^1.64.0",
     "sharp": "^0.35.5",
-    "ws": "^8.22.0"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
